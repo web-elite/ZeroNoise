@@ -1,0 +1,12 @@
+[package]
+name = "zn-audio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zn-core = { path = "../zn-core" }
+
+[lints]
+workspace = true
