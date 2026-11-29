@@ -1,0 +1,11 @@
+/target
+/dist
+/build
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
