@@ -5,11 +5,8 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches:
-      - main
-      - "release/**"
-    tags:
-      - "v*"
+    branches: [main, "release/**"]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -20,6 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run workspace tests
+        run: cargo test --workspace
       - name: Build Windows x64
         run: cargo build --release -p zn-app
       - name: Package portable preview
@@ -38,7 +39,7 @@ jobs:
 
   publish-release:
     needs: build-windows
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v0.2.0]'))
+    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v0.3.0]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -50,31 +51,19 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.2.0
+          tag_name: v0.3.0
           target_commitish: ${{ github.sha }}
-          name: ZeroNoise v0.2.0 — Live Audio Monitoring Preview
+          name: ZeroNoise v0.3.0 — Phase 1 AI Noise Suppression
           body: |
-            ## ZeroNoise v0.2.0 — Live Audio Monitoring Preview
+            ## Phase 1 — AI Noise Suppression Audio Engine
 
-            This is an early Windows audio-monitoring validation build.
+            - Real-time microphone capture and selected-output playback
+            - RNNoise neural noise suppression (nnnoiseless, CPU)
+            - Dedicated processing worker and bounded lock-free queues
+            - 48 kHz mono processing with device-rate conversion
+            - Live denoise toggle, output gain, level meter, and queue diagnostics
 
-            ### Included
-            - Rust desktop preview application
-            - Input/output audio-device enumeration
-            - Input-device selection
-            - Start/stop microphone capture
-            - Live RMS microphone level meter
-            - Live microphone-to-selected-output playback
-            - Bounded preallocated ring buffer between capture and playback
-
-            ### Not included yet
-            - Sample-rate conversion
-            - AI noise suppression
-            - Echo cancellation
-            - Virtual microphone driver
-            - Soundboard
-
-            Extract the ZIP and run `ZeroNoise.exe`. This is an unsigned development preview.
+            This is a Windows development preview. See docs/TESTING-WINDOWS-PHASE-1.md for the test plan and known limitations.
           files: dist/ZeroNoise-Windows-x64.zip
           draft: false
           prerelease: true

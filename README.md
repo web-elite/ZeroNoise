@@ -2,36 +2,44 @@
 
 A cross-platform AI audio workstation for Windows and macOS, built around a low-latency Rust audio engine.
 
-ZeroNoise combines:
-- Real-time AI noise suppression with selectable model backends.
-- A virtual microphone output for communication and streaming apps.
-- A full soundboard with hotkeys, multi-playback, looping, and per-sound routing.
-- A unified mixer, device management, and model manager.
+## Phase 1 status — Windows AI processing preview
 
- > **Project status:** Windows preview builds are available. v0.2.0 adds live microphone-to-output monitoring; AI denoising and virtual microphone support are not implemented yet.
+The Windows preview now includes:
+- CPAL input/output device discovery and selection.
+- Real-time microphone capture and live output monitoring.
+- RNNoise neural noise suppression through the pure-Rust `nnnoiseless` implementation.
+- A dedicated inference worker; model inference is kept out of device callbacks.
+- Bounded lock-free queues between audio callbacks and the processing worker.
+- 48 kHz mono model pipeline with input/output device-rate conversion.
+- Live enable/disable of noise suppression and output gain control.
+- Input level meter, stream-error reporting, and queue underrun/overrun counters.
+
+**Important:** The current rate converter is a lightweight zero-order-hold implementation intended for this preview, not a high-fidelity studio resampler. RNNoise is the first integrated model; additional model backends are not yet included. The preview routes processed audio to a selected physical output. It does not yet create a Virtual Microphone, include the Soundboard, or provide echo cancellation.
 
 ## Product principles
 
-1. **Rust-first core:** audio routing, device orchestration, model management, persistence, and application services are Rust.
-2. **Real-time safety:** audio callbacks never perform disk/network I/O, model loading, blocking locks, or unbounded allocation.
-3. **Platform adapters:** WASAPI and Windows virtual audio integration are isolated from CoreAudio and macOS virtual-device integration.
-4. **Model neutrality:** models are loaded through a stable adapter interface; model-specific runtimes never leak into the mixer.
-5. **One product, platform-native glass:** shared layout, typography, tokens, and components; native Windows backdrop and native macOS Liquid Glass where supported.
-6. **Honest compatibility:** macOS builds are CI-checked and require real Mac hardware for final audio, driver, and visual QA.
-
-## Architecture
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system design, audio graph, crate layout, model strategy, platform differences, security, and milestones.
+1. Rust-first core and platform adapters.
+2. Device callbacks must not run neural inference, disk/network I/O, or blocking operations.
+3. Bounded queues and explicit overflow/underflow diagnostics.
+4. Model-neutral adapter boundaries; model-specific code stays outside the mixer.
+5. Native platform integration: WASAPI/Windows virtual audio and CoreAudio/macOS virtual audio.
+6. macOS hardware audio and driver QA must be performed on real Apple hardware.
 
 ## Target platforms
 
-- Windows 11 x64 first; Windows ARM64 can follow after dependency validation.
-- macOS Apple Silicon first, then Intel if all selected audio/model runtimes support it.
+- Windows 11 x64 first.
+- macOS Apple Silicon next, with Intel support subject to runtime validation.
 - Linux is out of scope for the initial product.
+
+## Build
+
+```sh
+cargo build --release -p zn-app
+```
 
 ## Windows preview
 
-Download the latest tested build from [GitHub Releases](https://github.com/web-elite/ZeroNoise/releases). See the version-specific testing notes in `docs/` before use.
+Download the latest build from [GitHub Releases](https://github.com/web-elite/ZeroNoise/releases). Follow the version-specific test notes under `docs/`.
 
 ## License
 
