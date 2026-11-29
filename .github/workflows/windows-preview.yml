@@ -38,7 +38,7 @@ jobs:
 
   publish-release:
     needs: build-windows
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v0.1.0]'))
+    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'publish Windows preview release v0.1.0'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
