@@ -7,7 +7,7 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use eframe::egui;
 use ringbuf::{
     HeapRb,
-    traits::{Consumer, Producer, Split},
+    traits::Split,
 };
 
 const AUDIO_BUFFER_FRAMES: usize = 48_000;
@@ -124,7 +124,7 @@ impl ZeroNoiseApp {
                 &output_config,
                 move |data: &mut [f32], _| {
                     for frame in data.chunks_mut(output_channels) {
-                        let sample = consumer.pop().unwrap_or(0.0).clamp(-1.0, 1.0);
+                        let sample = consumer.try_pop().unwrap_or(0.0).clamp(-1.0, 1.0);
                         for channel in frame {
                             *channel = sample;
                         }
@@ -191,7 +191,7 @@ impl ZeroNoiseApp {
                             / frame.len() as f64;
                         sum += mono * mono;
                         count += 1;
-                        let _ = producer.push(mono as f32);
+                        let _ = producer.try_push(mono as f32);
                     }
                     if count > 0 {
                         meter.store(((sum / count as f64).sqrt() as f32).to_bits(), Ordering::Relaxed);
