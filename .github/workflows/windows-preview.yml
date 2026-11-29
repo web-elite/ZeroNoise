@@ -38,7 +38,7 @@ jobs:
 
   publish-release:
     needs: build-windows
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'publish Windows preview release v0.1.0'))
+    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v0.2.0]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -50,13 +50,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0
+          tag_name: v0.2.0
           target_commitish: ${{ github.sha }}
-          name: ZeroNoise v0.1.0 — Windows Preview
+          name: ZeroNoise v0.2.0 — Live Audio Monitoring Preview
           body: |
-            ## ZeroNoise v0.1.0 — Windows Preview
+            ## ZeroNoise v0.2.0 — Live Audio Monitoring Preview
 
-            This is an early Windows microphone-input validation build.
+            This is an early Windows audio-monitoring validation build.
 
             ### Included
             - Rust desktop preview application
@@ -64,11 +64,14 @@ jobs:
             - Input-device selection
             - Start/stop microphone capture
             - Live RMS microphone level meter
+            - Live microphone-to-selected-output playback
+            - Bounded preallocated ring buffer between capture and playback
 
             ### Not included yet
+            - Sample-rate conversion
             - AI noise suppression
-            - Virtual microphone
-            - Audio passthrough/monitor routing
+            - Echo cancellation
+            - Virtual microphone driver
             - Soundboard
 
             Extract the ZIP and run `ZeroNoise.exe`. This is an unsigned development preview.

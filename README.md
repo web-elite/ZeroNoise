@@ -8,7 +8,7 @@ ZeroNoise combines:
 - A full soundboard with hotkeys, multi-playback, looping, and per-sound routing.
 - A unified mixer, device management, and model manager.
 
-> **Project status:** Architecture and workspace bootstrap. No production audio driver or AI model backend is claimed to be implemented yet.
+ > **Project status:** Windows preview builds are available. v0.2.0 adds live microphone-to-output monitoring; AI denoising and virtual microphone support are not implemented yet.
 
 ## Product principles
 
@@ -29,9 +29,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the system design, audio gr
 - macOS Apple Silicon first, then Intel if all selected audio/model runtimes support it.
 - Linux is out of scope for the initial product.
 
-## Build status
+## Windows preview
 
-The repository is being bootstrapped. Build instructions will be added once the UI framework, platform audio backends, and model runtime choices are pinned to tested versions.
+Download the latest tested build from [GitHub Releases](https://github.com/web-elite/ZeroNoise/releases). See the version-specific testing notes in `docs/` before use.
 
 ## License
 
