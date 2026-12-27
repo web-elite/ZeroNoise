@@ -37,7 +37,7 @@ jobs:
 
   publish-release:
     needs: build-windows
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release v0.3.0]'))
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -49,19 +49,14 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.0
+          tag_name: ${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
-          name: ZeroNoise v0.3.0 — Phase 1 AI Noise Suppression
+          name: ZeroNoise ${{ github.ref_name }} — Soundpad + Microphone
           body: |
-            ## Phase 1 — AI Noise Suppression Audio Engine
-
-            - Real-time microphone capture and selected-output playback
-            - RNNoise neural noise suppression (nnnoiseless, CPU)
-            - Dedicated processing worker and bounded lock-free queues
-            - 48 kHz mono processing with device-rate conversion
-            - Live denoise toggle, output gain, level meter, and queue diagnostics
-
-            This is a Windows development preview. See docs/TESTING-WINDOWS-PHASE-1.md for the test plan and known limitations.
+            ## Soundpad + Microphone Settings
+            - Soundpad-style soundboard with global hotkeys, mixed after RNNoise
+            - Microphone chain: RNNoise strength, gain, low-cut, 5-band EQ, gate, compressor, limiter, presets
+            - Virtual-cable routing; see docs/TESTING-WINDOWS-SOUNDPAD.md
           files: dist/ZeroNoise-Windows-x64.zip
           draft: false
           prerelease: true
