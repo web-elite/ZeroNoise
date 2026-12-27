@@ -13,7 +13,14 @@ zn-soundboard = { path = "../zn-soundboard" }
 cpal = "0.15"
 ringbuf = "0.4"
 nnnoiseless = "0.5.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
 eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+rfd = "0.15"
+global-hotkey = "0.6"
 
 [lints]
 workspace = true

@@ -1,20 +1,30 @@
 # ZeroNoise
 
-A cross-platform AI audio workstation for Windows and macOS, built around a low-latency Rust audio engine.
+A cross-platform AI audio workstation for Windows and macOS, built around a low-latency Rust audio engine: a Soundpad-style soundboard combined with AI noise removal and a full microphone processing chain.
 
-## Phase 1 status — Windows AI processing preview
+## Current status — Soundpad + microphone phase
 
-The Windows preview now includes:
-- CPAL input/output device discovery and selection.
-- Real-time microphone capture and live output monitoring.
-- RNNoise neural noise suppression through the pure-Rust `nnnoiseless` implementation.
-- A dedicated inference worker; model inference is kept out of device callbacks.
-- Bounded lock-free queues between audio callbacks and the processing worker.
-- 48 kHz mono model pipeline with input/output device-rate conversion.
-- Live enable/disable of noise suppression and output gain control.
-- Input level meter, stream-error reporting, and queue underrun/overrun counters.
+Implemented and unit-tested (DSP/library), pending Windows hardware QA:
 
-**Important:** The current rate converter is a lightweight zero-order-hold implementation intended for this preview, not a high-fidelity studio resampler. RNNoise is the first integrated model; additional model backends are not yet included. The preview routes processed audio to a selected physical output. It does not yet create a Virtual Microphone, include the Soundboard, or provide echo cancellation.
+**Soundboard**
+- Import wav / mp3 / ogg / flac (file dialog or drag & drop); files are copied into the app library and decoded to 48 kHz mono on import threads.
+- Grid library with search, categories, play/stop, retrigger, loop, stop-all, per-sound volume.
+- Per-sound routing: virtual microphone, local monitor, or both.
+- Hotkeys per sound — OS-global on Windows/macOS (works in-game), in-app elsewhere.
+- Library + settings persist as JSON in the OS config/data directories.
+
+**Microphone**
+- RNNoise neural noise suppression (`nnnoiseless`, pure Rust) with on/off and wet/dry strength.
+- Input gain, low-cut, 5-band EQ, noise gate, compressor with gain-reduction meter, master limiter.
+- Experimental NLMS echo cancellation using the monitor bus as reference (off by default).
+- Presets: Gaming, Streaming, Meeting, Soft/ASMR, Raw.
+- Independent virtual-mic and monitor buses with their own volumes and level meters.
+
+**Routing rule (ADR 0002):** the denoiser runs before the soundboard mixer; sounds are injected after denoising so music/effects are never removed as "noise".
+
+**Virtual microphone:** ZeroNoise does not yet bundle a signed virtual-audio driver. Install a virtual cable (e.g. VB-CABLE), select its input as the "Virtual microphone output" in ZeroNoise, and select its output as the microphone in Discord/OBS. See `docs/TESTING-WINDOWS-SOUNDPAD.md`.
+
+**Honest gaps:** mono 48 kHz engine, zero-order-hold device-rate conversion (preview quality), echo cancellation without delay alignment, macOS hardware QA outstanding, signed driver is a later phase.
 
 ## Product principles
 
